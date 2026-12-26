@@ -80,7 +80,7 @@ export function LigneTravail({
   return (
     <li className="flex items-center justify-between gap-3 border-t border-ligne py-3 first:border-t-0">
       <div className="min-w-0">
-        <Link href={`/sourates/${passage.surah_id}#v${passage.verse_start}`} className="hover:underline">
+        <Link href={`/sourates/${passage.surah_id}?debut=${passage.verse_start}&fin=${passage.verse_end}`} className="hover:underline">
           <NomPassage passage={passage} />
         </Link>
         {children && <div className="mt-1 text-sm text-doux">{children}</div>}

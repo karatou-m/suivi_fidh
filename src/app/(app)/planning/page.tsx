@@ -74,7 +74,7 @@ export default async function Planning({ searchParams }: { searchParams: Promise
         <section className="page-carnet">
           <Entete titre="Tajwid et contrôle" minutes={tajwid_minutes} />
           <p className="mt-2 text-sm text-doux">
-            Récitez le passage du jour devant votre enseignant, ou réécoutez-vous avec un récitateur de référence. Notez ensuite le contrôle dans la séance : l’application n’évalue pas le Tajwid.
+            Récitez le passage du jour devant votre enseignant, ou comparez-vous à un récitateur : touchez le nom d’un passage, puis « Écouter ». Notez ensuite le contrôle dans la séance : l’application n’évalue pas le Tajwid.
           </p>
         </section>
 

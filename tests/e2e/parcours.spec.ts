@@ -8,7 +8,7 @@ const capture = async (page: Page, nom: string) => {
   if (process.env.CAPTURES) await page.screenshot({ path: `${process.env.CAPTURES}/${nom}.png` });
 };
 const sansDebordement = async (page: Page) =>
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - screen.width)).toBeLessThanOrEqual(0);
 
 async function evaluer(page: Page, niveau: string) {
   await page.locator("label.choix", { hasText: niveau }).last().click();
@@ -122,3 +122,104 @@ test("installable et utilisable hors ligne jusqu'à la page d'attente", async ({
   await page.goto("/planning").catch(() => {});
   await expect(page.getByRole("heading", { name: "Pas de connexion" })).toBeVisible();
 });
+
+test("écoute d'un passage : ordre, pause, récitateur retenu et panne", async ({ page }) => {
+  // Son de test généré localement : aucun appel au service audio réel.
+  const demandes: string[] = [];
+  let panne = false;
+  await page.route("https://everyayah.com/**", (route) => {
+    demandes.push(new URL(route.request().url()).pathname.replace("/data/", ""));
+    return panne ? route.abort() : route.fulfill({ contentType: "audio/wav", body: silence(0.6) });
+  });
+  await page.goto("/connexion");
+  await page.getByRole("button", { name: "Créer un compte" }).click();
+  await page.getByLabel("Adresse e-mail").fill(`ecoute-${Date.now()}@example.com`);
+  await page.getByLabel("Mot de passe").fill("motdepasse-test");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+
+  await page.getByRole("link", { name: "Al-Infitar (82), versets 1 à 3" }).first().click();
+  await page.getByRole("button", { name: "Écouter les versets 1 à 3" }).click();
+  await expect(page.getByText("Basmala")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Lecture en cours" })).toContainText("Verset 2");
+  await capture(page, "09-ecoute");
+  await sansDebordement(page);
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Reprendre" })).toBeVisible();
+  await page.getByRole("button", { name: "Reprendre" }).click();
+  await expect(page.getByRole("group", { name: "Lecture en cours" })).toHaveCount(0);
+  expect([...new Set(demandes)]).toEqual(["001001", "082001", "082002", "082003"].map((f) => `Husary_128kbps/${f}.mp3`));
+
+  await page.locator("select").first().selectOption("Minshawy_Murattal_128kbps");
+  await page.reload();
+  await expect(page.locator("select").first()).toHaveValue("Minshawy_Murattal_128kbps");
+  await capture(page, "10-reglages");
+  demandes.length = 0;
+  await page.getByRole("button", { name: "Écouter le verset 5", exact: true }).click();
+  await expect.poll(() => demandes[0]).toBe("Minshawy_Murattal_128kbps/082005.mp3");
+  await expect(page.getByLabel("Verset 5", { exact: true })).not.toBeChecked();
+
+  // Un fichier par sourate : lecture limitée aux versets demandés, puis répétée.
+  let minutagePret = false;
+  await page.route("**/minutage/badr-turki/82", (route) =>
+    minutagePret
+      ? route.fulfill({ json: Array.from({ length: 20 }, (_, i) => ({ debut: i * 0.6, fin: i * 0.6 + 0.5 })) })
+      : route.fulfill({ status: 502, json: null }));
+  await page.route("https://cdn.mp3quran.net/**", (route) => {
+    demandes.push(new URL(route.request().url()).pathname);
+    const son = silence(12);
+    const plage = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? "");
+    if (!plage) return route.fulfill({ contentType: "audio/wav", body: son });
+    const [de, a] = [Number(plage[1]), plage[2] ? Number(plage[2]) : son.length - 1];
+    return route.fulfill({
+      status: 206, contentType: "audio/wav", body: son.subarray(de, a + 1),
+      headers: { "Accept-Ranges": "bytes", "Content-Range": `bytes ${de}-${a}/${son.length}` },
+    });
+  });
+  await page.locator("select").first().selectOption("badr-turki");
+  await page.getByRole("button", { name: "Écouter le verset 5", exact: true }).click();
+  await expect(page.getByText("L’enregistrement n’a pas pu être lu.")).toBeInViewport();
+  minutagePret = true;
+  await page.reload();
+  demandes.length = 0;
+  await page.evaluate(() => {
+    const w = window as unknown as { vus: string[]; temps: number[] };
+    w.vus = []; w.temps = [];
+    new MutationObserver(() => {
+      const t = document.querySelector('[aria-label="Lecture en cours"] strong')?.textContent;
+      if (t && w.vus.at(-1) !== t) w.vus.push(t);
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+    const lire = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.addEventListener("timeupdate", () => w.temps.push(this.currentTime));
+      return lire.call(this);
+    };
+  });
+  await page.getByLabel("Du verset").selectOption("4");
+  await page.getByLabel("Au verset").selectOption("5");
+  await page.getByLabel("Répétition").selectOption("passage3");
+  await page.getByRole("button", { name: "Écouter les versets 4 à 5" }).click();
+  await expect(page.getByRole("group", { name: "Lecture en cours" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Lecture en cours" })).toHaveCount(0, { timeout: 10_000 });
+  const { vus, temps } = await page.evaluate(() => {
+    const w = window as unknown as { vus: string[]; temps: number[] };
+    return { vus: w.vus, temps: w.temps };
+  });
+  expect(vus).toEqual(["Verset 4", "Verset 5", "Verset 4", "Verset 5", "Verset 4", "Verset 5"]);
+  expect(Math.min(...temps)).toBeGreaterThanOrEqual(2.3);
+  expect(Math.max(...temps)).toBeLessThan(3.8);
+  expect(new Set(demandes)).toEqual(new Set(["/audio/badr-turki/r1/082.mp3"]));
+
+  await page.locator("select").first().selectOption("Hudhaify_128kbps");
+  panne = true;
+  await page.getByRole("button", { name: "Écouter le verset 6", exact: true }).click();
+  await expect(page.getByText("L’enregistrement n’a pas pu être lu.")).toBeInViewport();
+});
+
+function silence(secondes: number): Buffer {
+  const n = Math.round(8000 * secondes);
+  const b = Buffer.alloc(44 + n, 128);
+  b.write("RIFF", 0); b.writeUInt32LE(36 + n, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28);
+  b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write("data", 36); b.writeUInt32LE(n, 40);
+  return b;
+}

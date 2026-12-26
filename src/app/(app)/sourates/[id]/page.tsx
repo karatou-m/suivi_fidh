@@ -7,7 +7,10 @@ import { lireProgramme, lireVersets } from "@/lib/donnees";
 import { bilanSourates } from "@/lib/plan";
 import { SOURATES, texteSourate } from "@/lib/sourates";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ debut?: string; fin?: string }>;
+};
 
 const trouver = (id: string) => (/^\d{1,3}$/.test(id) ? SOURATES[Number(id) - 1] : undefined);
 
@@ -15,11 +18,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: trouver((await params).id)?.nom };
 }
 
-export default async function PageSourate({ params }: Props) {
+export default async function PageSourate({ params, searchParams }: Props) {
   const s = trouver((await params).id);
   if (!s) notFound();
   const [textes, fatiha, versets, programme] = await Promise.all([texteSourate(s.id), texteSourate(1), lireVersets(s.id), lireProgramme()]);
   const auProgramme = programme.some((e) => !e.done_on && e.surah_id === s.id);
+  const demande = await searchParams;
+  const borner = (n: string | undefined, defaut: number) => Math.min(s.versets, Math.max(1, Math.floor(Number(n)) || defaut));
+  const debut = borner(demande.debut, 1);
+  const fin = Math.max(debut, borner(demande.fin, s.versets));
   const bilan = bilanSourates(versets)[s.id - 1];
   return (
     <>
@@ -40,7 +47,8 @@ export default async function PageSourate({ params }: Props) {
         <p lang="ar" dir="rtl" className="font-coran text-4xl leading-relaxed">{s.nomArabe}</p>
       </header>
       <ListeVersets
-        key={s.id}
+        key={`${s.id}-${debut}-${fin}`}
+        ecoute={{ debut, fin }}
         sourate={s.id}
         textes={textes}
         // En tête de sourate, sauf Al-Fatihah (premier verset) et At-Tawbah.
@@ -49,7 +57,7 @@ export default async function PageSourate({ params }: Props) {
         programmable={!auProgramme && bilan.memorises < s.versets}
       />
       <p className="mt-6 text-sm text-doux">
-        Texte Hafs du Mushaf de Médine, publié par QuranEnc et comparé au texte du Complexe du Roi Fahd. Votre Mushaf et votre enseignant restent la référence.
+        Texte Hafs du Mushaf de Médine, publié par QuranEnc et comparé au texte du Complexe du Roi Fahd. Votre Mushaf et votre enseignant restent la référence. Récitations : <a className="lien" href="https://everyayah.com">EveryAyah</a> et <a className="lien" href="https://mp3quran.net">MP3Quran</a>.
       </p>
     </>
   );

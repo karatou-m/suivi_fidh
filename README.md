@@ -64,6 +64,10 @@ Les fichiers de `src/data/quran/` ne doivent jamais être modifiés à la main. 
 
 Seule transformation : trois signes de tanwin passent d'un codage propre à une police à leur équivalent Unicode officiel. Les tests vérifient l'empreinte SHA-256 des 114 fichiers.
 
+## Récitations
+
+Les enregistrements sont lus en ligne depuis [EveryAyah](https://everyayah.com), un fichier par verset, et [MP3Quran](https://mp3quran.net/ar/api), un fichier par sourate avec l'heure de chaque verset. La liste des récitateurs est dans `src/lib/recitation.ts`. Aucun fichier audio n'est copié dans le projet.
+
 ## Tests
 
 ```bash
