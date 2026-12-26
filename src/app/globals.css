@@ -1,0 +1,72 @@
+@import "@fontsource-variable/literata/wght.css";
+@import "@fontsource/amiri-quran/400.css";
+@import "tailwindcss";
+
+@theme {
+  --color-papier: #f8f4ea;
+  --color-page: #fffdf8;
+  --color-ligne: #e3dccb;
+  --color-encre: #22302a;
+  --color-doux: #5c675f;
+  --color-sapin: #1d4a37;
+  --color-sapin-fonce: #133526;
+  --color-mousse: #e4ede3;
+  --color-hifdh: #1a7d50;
+  --color-murajaa: #bd7d1e;
+  --color-ambre: #7a4d08;
+  --color-ambre-clair: #f8ecd2;
+  --color-brique: #9a3324;
+  --color-brique-clair: #f8e4de;
+  --font-titre: "Literata Variable", Georgia, serif;
+  --font-coran: "Amiri Quran", "Amiri", serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-papier);
+    color: var(--color-encre);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-titre);
+    text-wrap: balance;
+  }
+  button:not(:disabled), select, summary, label:has(input) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-hifdh);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .page-carnet {
+    @apply rounded-xl border border-ligne bg-page p-4 sm:p-5;
+  }
+  .bouton {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-sapin px-4 py-2 text-center font-medium text-white hover:bg-sapin-fonce disabled:opacity-60;
+  }
+  .bouton-clair {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-ligne bg-page px-4 py-2 text-center font-medium text-sapin hover:bg-mousse disabled:opacity-60;
+  }
+  /* 16 px au minimum : sinon Safari zoome sur le champ. */
+  .champ {
+    @apply min-h-11 w-full rounded-lg border border-[#8b9287] bg-white px-3 py-2 text-base text-encre;
+  }
+  .lien {
+    @apply font-medium text-sapin underline decoration-ligne underline-offset-4 hover:decoration-sapin;
+  }
+  .coran {
+    font-family: var(--font-coran);
+    font-size: 1.75rem;
+    line-height: 2.5;
+  }
+  .choix {
+    @apply flex min-h-11 items-center justify-center rounded-lg border border-[#8b9287] bg-white px-2 py-2 text-center text-sm font-medium has-checked:border-sapin has-checked:bg-sapin has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-hifdh;
+  }
+}

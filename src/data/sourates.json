@@ -1,0 +1,914 @@
+[
+ {
+  "id": 1,
+  "nomArabe": "الفاتحة",
+  "nom": "Al-Fatihah",
+  "sens": "L'ouverture",
+  "versets": 7,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 2,
+  "nomArabe": "البقرة",
+  "nom": "Al-Baqarah",
+  "sens": "La vache",
+  "versets": 286,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 3,
+  "nomArabe": "آل عمران",
+  "nom": "Ali 'Imran",
+  "sens": "La famille de 'imran",
+  "versets": 200,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 4,
+  "nomArabe": "النساء",
+  "nom": "An-Nisa",
+  "sens": "Les femmes",
+  "versets": 176,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 5,
+  "nomArabe": "المائدة",
+  "nom": "Al-Ma'idah",
+  "sens": "La table servie",
+  "versets": 120,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 6,
+  "nomArabe": "الأنعام",
+  "nom": "Al-An'am",
+  "sens": "Les bestiaux",
+  "versets": 165,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 7,
+  "nomArabe": "الأعراف",
+  "nom": "Al-A'raf",
+  "sens": "Al-A'raf",
+  "versets": 206,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 8,
+  "nomArabe": "الأنفال",
+  "nom": "Al-Anfal",
+  "sens": "Le butin",
+  "versets": 75,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 9,
+  "nomArabe": "التوبة",
+  "nom": "At-Tawbah",
+  "sens": "Le repentir",
+  "versets": 129,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 10,
+  "nomArabe": "يونس",
+  "nom": "Yunus",
+  "sens": "Jonas",
+  "versets": 109,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 11,
+  "nomArabe": "هود",
+  "nom": "Hud",
+  "sens": "Houd",
+  "versets": 123,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 12,
+  "nomArabe": "يوسف",
+  "nom": "Yusuf",
+  "sens": "Joseph",
+  "versets": 111,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 13,
+  "nomArabe": "الرعد",
+  "nom": "Ar-Ra'd",
+  "sens": "Le tonnerre",
+  "versets": 43,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 14,
+  "nomArabe": "إبراهيم",
+  "nom": "Ibrahim",
+  "sens": "Abraham",
+  "versets": 52,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 15,
+  "nomArabe": "الحجر",
+  "nom": "Al-Hijr",
+  "sens": "Al-Hijr",
+  "versets": 99,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 16,
+  "nomArabe": "النحل",
+  "nom": "An-Nahl",
+  "sens": "Les abeilles",
+  "versets": 128,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 17,
+  "nomArabe": "الإسراء",
+  "nom": "Al-Isra",
+  "sens": "Le voyage nocturne",
+  "versets": 111,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 18,
+  "nomArabe": "الكهف",
+  "nom": "Al-Kahf",
+  "sens": "La caverne",
+  "versets": 110,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 19,
+  "nomArabe": "مريم",
+  "nom": "Maryam",
+  "sens": "Marie",
+  "versets": 98,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 20,
+  "nomArabe": "طه",
+  "nom": "Taha",
+  "sens": "Ta-Ha",
+  "versets": 135,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 21,
+  "nomArabe": "الأنبياء",
+  "nom": "Al-Anbya",
+  "sens": "Les prophètes",
+  "versets": 112,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 22,
+  "nomArabe": "الحج",
+  "nom": "Al-Hajj",
+  "sens": "Le pèlerinage",
+  "versets": 78,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 23,
+  "nomArabe": "المؤمنون",
+  "nom": "Al-Mu'minun",
+  "sens": "Les croyants",
+  "versets": 118,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 24,
+  "nomArabe": "النور",
+  "nom": "An-Nur",
+  "sens": "La lumière",
+  "versets": 64,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 25,
+  "nomArabe": "الفرقان",
+  "nom": "Al-Furqan",
+  "sens": "Le discernement",
+  "versets": 77,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 26,
+  "nomArabe": "الشعراء",
+  "nom": "Ash-Shu'ara",
+  "sens": "Les poètes",
+  "versets": 227,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 27,
+  "nomArabe": "النمل",
+  "nom": "An-Naml",
+  "sens": "Les fourmis",
+  "versets": 93,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 28,
+  "nomArabe": "القصص",
+  "nom": "Al-Qasas",
+  "sens": "Le récit",
+  "versets": 88,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 29,
+  "nomArabe": "العنكبوت",
+  "nom": "Al-'Ankabut",
+  "sens": "L'araignée",
+  "versets": 69,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 30,
+  "nomArabe": "الروم",
+  "nom": "Ar-Rum",
+  "sens": "Les romains",
+  "versets": 60,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 31,
+  "nomArabe": "لقمان",
+  "nom": "Luqman",
+  "sens": "Louqman",
+  "versets": 34,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 32,
+  "nomArabe": "السجدة",
+  "nom": "As-Sajdah",
+  "sens": "La prosternation",
+  "versets": 30,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 33,
+  "nomArabe": "الأحزاب",
+  "nom": "Al-Ahzab",
+  "sens": "Les coalisés",
+  "versets": 73,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 34,
+  "nomArabe": "سبأ",
+  "nom": "Saba",
+  "sens": "Saba'",
+  "versets": 54,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 35,
+  "nomArabe": "فاطر",
+  "nom": "Fatir",
+  "sens": "Le Créateur",
+  "versets": 45,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 36,
+  "nomArabe": "يس",
+  "nom": "Ya-Sin",
+  "sens": "Ya-Sin",
+  "versets": 83,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 37,
+  "nomArabe": "الصافات",
+  "nom": "As-Saffat",
+  "sens": "Les rangés",
+  "versets": 182,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 38,
+  "nomArabe": "ص",
+  "nom": "Sad",
+  "sens": "Sad",
+  "versets": 88,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 39,
+  "nomArabe": "الزمر",
+  "nom": "Az-Zumar",
+  "sens": "Les groupes",
+  "versets": 75,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 40,
+  "nomArabe": "غافر",
+  "nom": "Ghafir",
+  "sens": "Le Pardonneur",
+  "versets": 85,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 41,
+  "nomArabe": "فصلت",
+  "nom": "Fussilat",
+  "sens": "Les versets explicites",
+  "versets": 54,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 42,
+  "nomArabe": "الشورى",
+  "nom": "Ash-Shuraa",
+  "sens": "La concertation",
+  "versets": 53,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 43,
+  "nomArabe": "الزخرف",
+  "nom": "Az-Zukhruf",
+  "sens": "L'ornement",
+  "versets": 89,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 44,
+  "nomArabe": "الدخان",
+  "nom": "Ad-Dukhan",
+  "sens": "La fumée",
+  "versets": 59,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 45,
+  "nomArabe": "الجاثية",
+  "nom": "Al-Jathiyah",
+  "sens": "L'agenouillée",
+  "versets": 37,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 46,
+  "nomArabe": "الأحقاف",
+  "nom": "Al-Ahqaf",
+  "sens": "Al-Ahqaf",
+  "versets": 35,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 47,
+  "nomArabe": "محمد",
+  "nom": "Muhammad",
+  "sens": "Mouhammad",
+  "versets": 38,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 48,
+  "nomArabe": "الفتح",
+  "nom": "Al-Fath",
+  "sens": "La victoire éclatante",
+  "versets": 29,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 49,
+  "nomArabe": "الحجرات",
+  "nom": "Al-Hujurat",
+  "sens": "Les appartements",
+  "versets": 18,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 50,
+  "nomArabe": "ق",
+  "nom": "Qaf",
+  "sens": "Qaf",
+  "versets": 45,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 51,
+  "nomArabe": "الذاريات",
+  "nom": "Adh-Dhariyat",
+  "sens": "Qui éparpillent",
+  "versets": 60,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 52,
+  "nomArabe": "الطور",
+  "nom": "At-Tur",
+  "sens": "Le mont At-Tour",
+  "versets": 49,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 53,
+  "nomArabe": "النجم",
+  "nom": "An-Najm",
+  "sens": "L'étoile",
+  "versets": 62,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 54,
+  "nomArabe": "القمر",
+  "nom": "Al-Qamar",
+  "sens": "La lune",
+  "versets": 55,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 55,
+  "nomArabe": "الرحمن",
+  "nom": "Ar-Rahman",
+  "sens": "Le Tout Miséricordieux",
+  "versets": 78,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 56,
+  "nomArabe": "الواقعة",
+  "nom": "Al-Waqi'ah",
+  "sens": "L'inévitable",
+  "versets": 96,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 57,
+  "nomArabe": "الحديد",
+  "nom": "Al-Hadid",
+  "sens": "Le fer",
+  "versets": 29,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 58,
+  "nomArabe": "المجادلة",
+  "nom": "Al-Mujadila",
+  "sens": "La discussion",
+  "versets": 22,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 59,
+  "nomArabe": "الحشر",
+  "nom": "Al-Hashr",
+  "sens": "L'exode",
+  "versets": 24,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 60,
+  "nomArabe": "الممتحنة",
+  "nom": "Al-Mumtahanah",
+  "sens": "L'éprouvée",
+  "versets": 13,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 61,
+  "nomArabe": "الصف",
+  "nom": "As-Saf",
+  "sens": "Le rang",
+  "versets": 14,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 62,
+  "nomArabe": "الجمعة",
+  "nom": "Al-Jumu'ah",
+  "sens": "Le vendredi",
+  "versets": 11,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 63,
+  "nomArabe": "المنافقون",
+  "nom": "Al-Munafiqun",
+  "sens": "Les hypocrites",
+  "versets": 11,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 64,
+  "nomArabe": "التغابن",
+  "nom": "At-Taghabun",
+  "sens": "La grande perte",
+  "versets": 18,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 65,
+  "nomArabe": "الطلاق",
+  "nom": "At-Talaq",
+  "sens": "Le divorce",
+  "versets": 12,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 66,
+  "nomArabe": "التحريم",
+  "nom": "At-Tahrim",
+  "sens": "L'interdiction",
+  "versets": 12,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 67,
+  "nomArabe": "الملك",
+  "nom": "Al-Mulk",
+  "sens": "La royauté",
+  "versets": 30,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 68,
+  "nomArabe": "القلم",
+  "nom": "Al-Qalam",
+  "sens": "La plume",
+  "versets": 52,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 69,
+  "nomArabe": "الحاقة",
+  "nom": "Al-Haqqah",
+  "sens": "L'inéluctable",
+  "versets": 52,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 70,
+  "nomArabe": "المعارج",
+  "nom": "Al-Ma'arij",
+  "sens": "Les voies d'ascension",
+  "versets": 44,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 71,
+  "nomArabe": "نوح",
+  "nom": "Nuh",
+  "sens": "Noé",
+  "versets": 28,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 72,
+  "nomArabe": "الجن",
+  "nom": "Al-Jinn",
+  "sens": "Les djinns",
+  "versets": 28,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 73,
+  "nomArabe": "المزمل",
+  "nom": "Al-Muzzammil",
+  "sens": "L'enveloppé",
+  "versets": 20,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 74,
+  "nomArabe": "المدثر",
+  "nom": "Al-Muddaththir",
+  "sens": "Celui qui se couvre",
+  "versets": 56,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 75,
+  "nomArabe": "القيامة",
+  "nom": "Al-Qiyamah",
+  "sens": "La résurrection",
+  "versets": 40,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 76,
+  "nomArabe": "الإنسان",
+  "nom": "Al-Insan",
+  "sens": "L'homme",
+  "versets": 31,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 77,
+  "nomArabe": "المرسلات",
+  "nom": "Al-Mursalat",
+  "sens": "Les envoyés",
+  "versets": 50,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 78,
+  "nomArabe": "النبأ",
+  "nom": "An-Naba",
+  "sens": "La nouvelle",
+  "versets": 40,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 79,
+  "nomArabe": "النازعات",
+  "nom": "An-Nazi'at",
+  "sens": "Ceux qui arrachent",
+  "versets": 46,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 80,
+  "nomArabe": "عبس",
+  "nom": "'Abasa",
+  "sens": "Il s'est renfrogné",
+  "versets": 42,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 81,
+  "nomArabe": "التكوير",
+  "nom": "At-Takwir",
+  "sens": "L'obscurcissement",
+  "versets": 29,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 82,
+  "nomArabe": "الانفطار",
+  "nom": "Al-Infitar",
+  "sens": "La rupture",
+  "versets": 19,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 83,
+  "nomArabe": "المطففين",
+  "nom": "Al-Mutaffifin",
+  "sens": "Les fraudeurs",
+  "versets": 36,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 84,
+  "nomArabe": "الانشقاق",
+  "nom": "Al-Inshiqaq",
+  "sens": "La déchirure",
+  "versets": 25,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 85,
+  "nomArabe": "البروج",
+  "nom": "Al-Buruj",
+  "sens": "Les constellations",
+  "versets": 22,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 86,
+  "nomArabe": "الطارق",
+  "nom": "At-Tariq",
+  "sens": "L'astre nocturne",
+  "versets": 17,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 87,
+  "nomArabe": "الأعلى",
+  "nom": "Al-A'la",
+  "sens": "Le Très-Haut",
+  "versets": 19,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 88,
+  "nomArabe": "الغاشية",
+  "nom": "Al-Ghashiyah",
+  "sens": "L'enveloppante",
+  "versets": 26,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 89,
+  "nomArabe": "الفجر",
+  "nom": "Al-Fajr",
+  "sens": "L'aube",
+  "versets": 30,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 90,
+  "nomArabe": "البلد",
+  "nom": "Al-Balad",
+  "sens": "La cité",
+  "versets": 20,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 91,
+  "nomArabe": "الشمس",
+  "nom": "Ash-Shams",
+  "sens": "Le soleil",
+  "versets": 15,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 92,
+  "nomArabe": "الليل",
+  "nom": "Al-Layl",
+  "sens": "La nuit",
+  "versets": 21,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 93,
+  "nomArabe": "الضحى",
+  "nom": "Ad-Duhaa",
+  "sens": "Le jour montant",
+  "versets": 11,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 94,
+  "nomArabe": "الشرح",
+  "nom": "Ash-Sharh",
+  "sens": "L'ouverture",
+  "versets": 8,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 95,
+  "nomArabe": "التين",
+  "nom": "At-Tin",
+  "sens": "Les figues",
+  "versets": 8,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 96,
+  "nomArabe": "العلق",
+  "nom": "Al-'Alaq",
+  "sens": "L'adhérence",
+  "versets": 19,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 97,
+  "nomArabe": "القدر",
+  "nom": "Al-Qadr",
+  "sens": "La destinée",
+  "versets": 5,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 98,
+  "nomArabe": "البينة",
+  "nom": "Al-Bayyinah",
+  "sens": "La preuve",
+  "versets": 8,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 99,
+  "nomArabe": "الزلزلة",
+  "nom": "Az-Zalzalah",
+  "sens": "Le séisme",
+  "versets": 8,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 100,
+  "nomArabe": "العاديات",
+  "nom": "Al-'Adiyat",
+  "sens": "Les coursiers",
+  "versets": 11,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 101,
+  "nomArabe": "القارعة",
+  "nom": "Al-Qari'ah",
+  "sens": "Le fracas",
+  "versets": 11,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 102,
+  "nomArabe": "التكاثر",
+  "nom": "At-Takathur",
+  "sens": "La course aux richesses",
+  "versets": 8,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 103,
+  "nomArabe": "العصر",
+  "nom": "Al-'Asr",
+  "sens": "Le temps",
+  "versets": 3,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 104,
+  "nomArabe": "الهمزة",
+  "nom": "Al-Humazah",
+  "sens": "Les calomniateurs",
+  "versets": 9,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 105,
+  "nomArabe": "الفيل",
+  "nom": "Al-Fil",
+  "sens": "L'éléphant",
+  "versets": 5,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 106,
+  "nomArabe": "قريش",
+  "nom": "Quraysh",
+  "sens": "Les Quraysh",
+  "versets": 4,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 107,
+  "nomArabe": "الماعون",
+  "nom": "Al-Ma'un",
+  "sens": "L'entraide",
+  "versets": 7,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 108,
+  "nomArabe": "الكوثر",
+  "nom": "Al-Kawthar",
+  "sens": "L'abondance",
+  "versets": 3,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 109,
+  "nomArabe": "الكافرون",
+  "nom": "Al-Kafirun",
+  "sens": "Les mécréants",
+  "versets": 6,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 110,
+  "nomArabe": "النصر",
+  "nom": "An-Nasr",
+  "sens": "Le secours",
+  "versets": 3,
+  "revelation": "médinoise"
+ },
+ {
+  "id": 111,
+  "nomArabe": "المسد",
+  "nom": "Al-Masad",
+  "sens": "Les fibres",
+  "versets": 5,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 112,
+  "nomArabe": "الإخلاص",
+  "nom": "Al-Ikhlas",
+  "sens": "La sincérité",
+  "versets": 4,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 113,
+  "nomArabe": "الفلق",
+  "nom": "Al-Falaq",
+  "sens": "L'aube naissante",
+  "versets": 5,
+  "revelation": "mecquoise"
+ },
+ {
+  "id": 114,
+  "nomArabe": "الناس",
+  "nom": "An-Nas",
+  "sens": "Les humains",
+  "versets": 6,
+  "revelation": "mecquoise"
+ }
+]
