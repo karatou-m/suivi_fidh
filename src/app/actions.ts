@@ -2,6 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { aujourdhui } from "@/lib/dates";
+import { versetsAcquis } from "@/lib/depart";
+import { chargerVersets, lireProfil } from "@/lib/donnees";
+import { souratesEntieres } from "@/lib/plan";
+import { SOURATES } from "@/lib/sourates";
 import { createClient } from "@/lib/supabase/server";
 import type { Passage, StatutSourate } from "@/lib/types";
 
@@ -126,18 +131,106 @@ export async function programmerSourate(id: number): Promise<Etat> {
   redirect("/planning");
 }
 
-export async function confirmerAcquis(_: Etat, f: FormData): Promise<Etat> {
-  const { supabase } = await clientConnecte();
-  const a = Number(f.get("de"));
-  const b = Number(f.get("a"));
-  if (![a, b].every((n) => Number.isInteger(n) && n >= 1 && n <= 114))
-    return { erreur: "Choisissez deux sourates." };
-  const { error } = await supabase.rpc("confirm_known_surahs", {
-    p_from: Math.min(a, b), p_to: Math.max(a, b),
-  });
-  if (error) return { erreur: messageErreur(error) };
+type Base = Awaited<ReturnType<typeof createClient>>;
+
+/** Déclare des versets acquis avant l'application, sans toucher à ceux déjà suivis. */
+async function ajouterAcquis(supabase: Base, versets: ReturnType<typeof versetsAcquis>): Promise<ErreurBase> {
+  for (let i = 0; i < versets.length; i += 1000) {
+    const { error } = await supabase.from("verse_progress")
+      .upsert(versets.slice(i, i + 1000), { onConflict: "user_id,surah_id,verse_number", ignoreDuplicates: true });
+    if (error) return error;
+  }
+  return null;
+}
+
+function souratesCochees(f: FormData): Set<number> {
+  const ids = f.getAll("connues").map(Number);
+  if (!ids.every((n) => Number.isInteger(n) && n >= 1 && n <= 114)) throw new RangeError("Sourate inconnue.");
+  return new Set(ids);
+}
+
+/**
+ * Première connexion. Le profil n'est marqué comme confirmé qu'à la fin : si une
+ * étape échoue, l'écran reste affiché et un nouvel envoi repart proprement.
+ */
+export async function demarrer(_: Etat, f: FormData): Promise<Etat> {
+  const { supabase, userId } = await clientConnecte();
+  const { data: profil, error: lecture } = await supabase
+    .from("profiles").select("known_confirmed_on").eq("user_id", userId).single();
+  if (lecture) return { erreur: messageErreur(lecture) };
+  if (profil.known_confirmed_on) redirect("/");
+
+  let connues: Set<number>, depart: number | null, verset: number, reglages;
+  try {
+    connues = souratesCochees(f);
+    depart = connues.size === 114 ? null : entier(f, "depart", 1, 114);
+    verset = depart ? entier(f, "verset", 1, SOURATES[depart - 1].versets) : 1;
+    reglages = {
+      display_name: texte(f, "nom").slice(0, 80),
+      level: texte(f, "niveau"),
+      level_notes: "",
+      known_with_tajwid: false,
+      direction: texte(f, "sens"),
+      new_verses_per_day: entier(f, "nouveaux", 1, 50),
+      timezone: texte(f, "fuseau"),
+    };
+    new Intl.DateTimeFormat("fr-FR", { timeZone: reglages.timezone });
+  } catch {
+    return { erreur: "Vérifiez la sourate de départ et le nombre de versets par jour." };
+  }
+  if (depart && connues.has(depart)) return { erreur: "La sourate de départ est cochée comme déjà mémorisée." };
+
+  const versets = [...connues].flatMap((id) => versetsAcquis(id));
+  if (depart) versets.push(...versetsAcquis(depart, verset - 1));
+
+  const erreur =
+    (await supabase.from("profiles").update(reglages).eq("user_id", userId)).error ??
+    (await supabase.from("verse_progress").delete().eq("source", "initial").is("last_session_id", null)).error ??
+    (await ajouterAcquis(supabase, versets)) ??
+    // Remplace le programme créé avec le compte.
+    (depart
+      ? (await supabase.rpc("rebuild_program", { p_surah: depart })).error
+      : (await supabase.from("program_items").delete().is("done_on", null)).error) ??
+    (await supabase.from("profiles").update({ known_confirmed_on: aujourdhui(reglages.timezone) }).eq("user_id", userId)).error;
+  if (erreur) return { erreur: messageErreur(erreur) };
   revalidatePath("/", "layout");
-  return { succes: "Sourates mémorisées confirmées." };
+  redirect("/");
+}
+
+/** Corrige les acquis : seuls des versets déclarés au départ peuvent être retirés. */
+export async function corrigerAcquis(_: Etat, f: FormData): Promise<Etat> {
+  const { supabase } = await clientConnecte();
+  let choisies: Set<number>;
+  try {
+    choisies = souratesCochees(f);
+  } catch {
+    return { erreur: "Sourate inconnue." };
+  }
+  const entieres = async () => new Set(souratesEntieres(await chargerVersets()));
+  const avant = await entieres();
+  const retirees = [...avant].filter((id) => !choisies.has(id));
+  const ajoutees = [...choisies].filter((id) => !avant.has(id));
+
+  const erreur =
+    (retirees.length
+      ? (await supabase.from("verse_progress").delete().eq("source", "initial").is("last_session_id", null).in("surah_id", retirees)).error
+      : null) ??
+    (await ajouterAcquis(supabase, ajoutees.flatMap((id) => versetsAcquis(id)))) ??
+    (await supabase.rpc("refresh_program", { p_date: aujourdhui((await lireProfil()).timezone) })).error;
+  if (erreur) return { erreur: messageErreur(erreur) };
+  const apres = await entieres();
+  const noms = (ids: number[]) => ids.map((id) => SOURATES[id - 1].nom).join(", ");
+  const gardees = retirees.filter((id) => apres.has(id));
+  const inachevees = ajoutees.filter((id) => !apres.has(id));
+  revalidatePath("/", "layout");
+  return {
+    succes: [
+      "Sourates mises à jour.",
+      gardees.length > 0 && `Conservées, car travaillées depuis : ${noms(gardees)}.`,
+      inachevees.length > 0 && `En cours d’apprentissage : ${noms(inachevees)}.`,
+      gardees.length + inachevees.length > 0 && "Leur statut se change dans leur page.",
+    ].filter(Boolean).join(" "),
+  };
 }
 
 export async function modifierProfil(_: Etat, f: FormData): Promise<Etat> {

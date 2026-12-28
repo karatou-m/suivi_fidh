@@ -33,7 +33,8 @@ export const lireProfil = cache(async (): Promise<Profil> => {
 
 export const jourCourant = cache(async () => aujourdhui((await lireProfil()).timezone));
 
-export const lireVersets = cache(async (sourate?: number) => {
+/** Sans mémoire, pour relire après une modification. */
+export async function chargerVersets(sourate?: number) {
   const supabase = await createClient();
   return toutLire<Verset>((de, a) => {
     let q = supabase
@@ -42,7 +43,8 @@ export const lireVersets = cache(async (sourate?: number) => {
     if (sourate) q = q.eq("surah_id", sourate);
     return q.order("surah_id").order("verse_number").range(de, a);
   });
-});
+}
+export const lireVersets = cache(chargerVersets);
 
 export const lireSeances = cache(async () => {
   const supabase = await createClient();

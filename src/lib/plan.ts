@@ -211,3 +211,7 @@ export function bilanSourates(versets: Verset[]): BilanSourate[] {
             : "memorise",
   }));
 }
+
+/** Sourates dont tous les versets sont mémorisés, à consolider ou non. */
+export const souratesEntieres = (versets: Verset[]): number[] =>
+  bilanSourates(versets).filter((b) => b.statut === "memorise" || b.statut === "a_consolider").map((b) => b.id);

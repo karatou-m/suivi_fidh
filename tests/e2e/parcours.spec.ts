@@ -23,16 +23,15 @@ test("du premier jour à la révision ratée, puis correction et export", async 
   await page.getByLabel("Mot de passe").fill("motdepasse-test");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
-  // Confirmation des sourates 114 à 83.
-  await page.getByRole("link", { name: "Vérifier et confirmer" }).click();
-  await expect(page.locator('select[name="a"]')).toHaveValue("114");
-  await expect(page.getByLabel("Jusqu’à")).toHaveValue("83");
-  await page.getByRole("button", { name: "Confirmer" }).click();
-  await expect(page.getByText("Sourates mémorisées confirmées.")).toBeVisible();
-  await capture(page, "02-profil");
+  // Point de départ : sourates 114 à 83 acquises, Al-Infitar proposée ensuite.
+  await expect(page.getByRole("heading", { name: "Votre point de départ" })).toBeVisible();
+  await page.getByLabel("À la sourate").selectOption("83");
+  await page.getByRole("button", { name: "Cocher cet intervalle" }).click();
+  await expect(page.getByText("32 sourates cochées")).toBeVisible();
+  await expect(page.locator('select[name="depart"]')).toHaveValue("82");
+  await capture(page, "02-depart");
   await sansDebordement(page);
-
-  await page.getByRole("link", { name: "Accueil" }).click();
+  await page.getByRole("button", { name: "Commencer" }).click();
   await expect(page.getByText("32 / 114")).toBeVisible();
 
   // Jour 1 : Al-Infitar, versets 1 à 3, saisi la veille pour voir la révision J+1.
@@ -137,6 +136,8 @@ test("écoute d'un passage : ordre, pause, récitateur retenu et panne", async (
   await page.getByLabel("Mot de passe").fill("motdepasse-test");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
+  await page.locator('select[name="depart"]').selectOption("82");
+  await page.getByRole("button", { name: "Commencer" }).click();
   await page.getByRole("link", { name: "Al-Infitar (82), versets 1 à 3" }).first().click();
   await page.getByRole("button", { name: "Écouter les versets 1 à 3" }).click();
   await expect(page.getByText("Basmala")).toBeVisible();
@@ -241,6 +242,63 @@ test("écoute d'un passage : ordre, pause, récitateur retenu et panne", async (
   panne = true;
   await page.getByRole("button", { name: "Écouter le verset 6", exact: true }).click();
   await expect(page.getByText("L’enregistrement n’a pas pu être lu.")).toBeInViewport();
+});
+
+test("nouveaux comptes : débutant sans acquis, puis acquis séparés et départ en cours de sourate", async ({ page }) => {
+  const inscrire = async () => {
+    await page.goto("/connexion");
+    await page.getByRole("button", { name: "Créer un compte" }).click();
+    await page.getByLabel("Adresse e-mail").fill(`depart-${crypto.randomUUID()}@example.com`);
+    await page.getByLabel("Mot de passe").fill("motdepasse-test");
+    await page.getByRole("button", { name: "Créer mon compte" }).click();
+    await expect(page.getByRole("heading", { name: "Votre point de départ" })).toBeVisible();
+  };
+
+  // Débutant : rien de coché, départ à An-Nas ; aucune trace d'Al-Infitar.
+  await inscrire();
+  await page.goto("/planning");
+  await expect(page).toHaveURL(/demarrage/);
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await expect(page.getByText("0 / 114")).toBeVisible();
+  await expect(page.getByRole("link", { name: "An-Nas (114), versets 1 à 3" }).first()).toBeVisible();
+  await expect(page.getByText("Al-Infitar")).toHaveCount(0);
+  await page.goto("/demarrage");
+  await expect(page).toHaveURL(/localhost:3000\/$/);
+  await page.getByRole("link", { name: "Profil" }).click();
+  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await expect(page).toHaveURL(/connexion/);
+
+  // Acquis non contigus, sens croissant, sourate commencée jusqu'au verset 10.
+  await inscrire();
+  await page.getByRole("checkbox", { name: "1. Al-Fatihah", exact: true }).check();
+  await page.getByRole("checkbox", { name: "36. Ya-Sin", exact: true }).check();
+  await page.getByRole("button", { name: "Juz 30 (78 à 114)" }).click();
+  await expect(page.getByText("39 sourates cochées")).toBeVisible();
+  await page.locator('select[name="sens"]').selectOption("asc");
+  await expect(page.locator('select[name="depart"]')).toHaveValue("2");
+  await page.locator('select[name="depart"]').selectOption("18");
+  await page.locator('select[name="verset"]').selectOption("11");
+  await expect(page.getByText("Les versets 1 à 10 seront comptés")).toBeVisible();
+  await page.locator('input[name="nouveaux"]').fill("5");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await expect(page.getByText("39 / 114")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Al-Kahf (18), versets 11 à 15" }).first()).toBeVisible();
+
+  // Correction dans le profil : seule la sourate décochée part, le début d'Al-Kahf reste.
+  await page.getByRole("link", { name: "Profil" }).click();
+  await expect(page.getByText("39 sourates cochées")).toBeVisible();
+  await page.getByRole("checkbox", { name: "36. Ya-Sin", exact: true }).uncheck();
+  await page.getByRole("checkbox", { name: "67. Al-Mulk", exact: true }).check();
+  await page.getByRole("button", { name: "Enregistrer les sourates" }).click();
+  await expect(page.getByText("Sourates mises à jour.")).toBeVisible();
+  await capture(page, "12-profil");
+  await sansDebordement(page);
+  await page.goto("/sourates/18");
+  await expect(page.getByText("10 mémorisés")).toBeVisible();
+  await page.goto("/sourates/36");
+  await expect(page.getByText("0 mémorisé,")).toBeVisible();
+  await page.goto("/sourates/67");
+  await expect(page.getByText("30 mémorisés")).toBeVisible();
 });
 
 function silence(secondes: number): Buffer {

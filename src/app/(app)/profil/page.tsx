@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { confirmerAcquis, deconnexion, modifierProfil } from "@/app/actions";
+import { corrigerAcquis, deconnexion, modifierProfil } from "@/app/actions";
+import { AcquisDuProfil } from "@/components/choix-sourates";
 import { Formulaire } from "@/components/formulaire";
 import { Titre } from "@/components/ui";
-import { formatDate } from "@/lib/dates";
-import { lireProfil } from "@/lib/donnees";
-import { SOURATES } from "@/lib/sourates";
+import { lireProfil, lireVersets } from "@/lib/donnees";
+import { souratesEntieres } from "@/lib/plan";
 
 export const metadata: Metadata = { title: "Profil" };
 
 export default async function PageProfil() {
-  const p = await lireProfil();
-  const options = [...SOURATES].reverse().map((s) => <option key={s.id} value={s.id}>{s.id}. {s.nom}</option>);
+  const [p, versets] = await Promise.all([lireProfil(), lireVersets()]);
+  const entieres = souratesEntieres(versets);
   return (
     <>
       <Titre sous="Objectif : mémoriser les 114 sourates du Coran.">Profil</Titre>
@@ -18,15 +18,10 @@ export default async function PageProfil() {
         <section id="acquis" className="page-carnet scroll-mt-6">
           <h2 className="text-lg font-semibold">Sourates déjà mémorisées</h2>
           <p className="mt-1 mb-4 text-sm text-doux">
-            {p.known_confirmed_on
-              ? `Confirmées le ${formatDate(p.known_confirmed_on, { day: "numeric", month: "long", year: "numeric" })}. Vous pouvez corriger l’intervalle ; les versets travaillés depuis sont conservés.`
-              : "À confirmer pour les compter et les réviser à tour de rôle. Une exception se corrige ensuite dans la page de la sourate."}
+            Elles entrent dans vos révisions à tour de rôle. Vous pouvez en ajouter ou en retirer ; les versets travaillés depuis sont conservés.
           </p>
-          <Formulaire action={confirmerAcquis} bouton={p.known_confirmed_on ? "Corriger" : "Confirmer"}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Champ nom="De"><select className="champ" name="a" defaultValue={p.known_to}>{options}</select></Champ>
-              <Champ nom="Jusqu’à"><select className="champ" name="de" defaultValue={p.known_from}>{options}</select></Champ>
-            </div>
+          <Formulaire action={corrigerAcquis} bouton="Enregistrer les sourates">
+            <AcquisDuProfil initiales={entieres} />
           </Formulaire>
         </section>
 

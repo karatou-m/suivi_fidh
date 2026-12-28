@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BlocNouveau } from "@/components/nouveau";
 import { LigneSeance } from "@/components/seance";
 import { Avis, Etiquette, LigneTravail, NomPassage, Titre } from "@/components/ui";
@@ -59,9 +58,6 @@ export default async function Planning({ searchParams }: { searchParams: Promise
           {!plan.revisions.length && !plan.roulement.length && (
             <p className="mt-2 text-doux">
               {plan.murajaaFaite.length ? "Vos révisions du jour sont terminées." : "Aucune révision prévue aujourd’hui."}
-              {!profil.known_confirmed_on && (
-                <> <Link className="lien" href="/profil#acquis">Confirmez vos sourates déjà mémorisées</Link> pour les réviser à tour de rôle.</>
-              )}
             </p>
           )}
         </section>

@@ -53,6 +53,10 @@ L'e-mail de confirmation renvoie vers l'adresse réglée dans Supabase, **Authen
 
 Une connexion Internet est nécessaire : hors ligne, l'application affiche une page d'attente.
 
+## Nouveaux comptes
+
+À la première connexion, l'écran « Votre point de départ » demande les sourates déjà mémorisées, le sens, la première sourate à apprendre et le rythme. Il remplace le programme créé avec le compte. Un compte déjà confirmé ne le voit jamais. Si les inscriptions sont fermées, créez le compte dans Supabase : Authentication > Users > Add user, avec « Auto Confirm User ».
+
 ## Texte coranique
 
 Les fichiers de `src/data/quran/` ne doivent jamais être modifiés à la main. `npm run coran:construire` les recrée :

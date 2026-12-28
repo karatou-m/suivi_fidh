@@ -1,8 +1,9 @@
+import { redirect } from "next/navigation";
 import { Navigation } from "@/components/navigation";
 import { lireProfil } from "@/lib/donnees";
 
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
-  await lireProfil();
+  if (!(await lireProfil()).known_confirmed_on) redirect("/demarrage");
   return (
     <>
       <Navigation />

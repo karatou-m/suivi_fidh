@@ -5,14 +5,14 @@ import { LigneSeance } from "@/components/seance";
 import { Barre, LigneTravail, Titre } from "@/components/ui";
 import { lirePlan } from "@/lib/contexte";
 import { ajouterJours, formatDate, formatDuree, lundi } from "@/lib/dates";
-import { bilanSourates } from "@/lib/plan";
+import { bilanSourates, souratesEntieres } from "@/lib/plan";
 import { TOTAL_VERSETS } from "@/lib/sourates";
 import { parSemaine } from "@/lib/stats";
 
 export default async function Accueil() {
   const { profil, jour, versets, seances, seancesDuJour, plan } = await lirePlan();
   const bilans = bilanSourates(versets);
-  const sourates = bilans.filter((b) => b.statut === "memorise" || b.statut === "a_consolider").length;
+  const sourates = souratesEntieres(versets).length;
   const memorises = bilans.reduce((n, b) => n + b.memorises, 0);
   const valides = bilans.reduce((n, b) => n + b.valides, 0);
   const objectif = profil.murajaa_minutes + profil.hifdh_minutes + profil.tajwid_minutes;
@@ -28,14 +28,6 @@ export default async function Accueil() {
       <Titre sous={formatDate(jour, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}>
         {profil.display_name ? `Salam, ${profil.display_name}` : "Aujourd’hui"}
       </Titre>
-
-      {!profil.known_confirmed_on && (
-        <section className="mb-5 rounded-xl bg-ambre-clair p-4 text-ambre">
-          <h2 className="text-lg font-semibold">Confirmez vos sourates déjà mémorisées</h2>
-          <p className="mt-1 text-sm">Le profil propose d’An-Nas (114) à Al-Mutaffifin (83). Elles entreront dans vos révisions après confirmation.</p>
-          <Link href="/profil#acquis" className="bouton mt-3">Vérifier et confirmer</Link>
-        </section>
-      )}
 
       <div className="grid gap-4">
         <section className="page-carnet">

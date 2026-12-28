@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { versCsv } from "@/lib/csv";
 import { ajouterJours, aujourdhui, lundi } from "@/lib/dates";
 import { bilanSourates, construirePlan, nouveauDuJour, revisionsDues, roulement } from "@/lib/plan";
+import { sourateSuivante, versetsAcquis } from "@/lib/depart";
 import { SOURATES } from "@/lib/sourates";
 import { parSemaine } from "@/lib/stats";
 import type { Etape, Profil, Revision, Seance, Verset } from "@/lib/types";
@@ -136,4 +137,18 @@ test("CSV : accents, séparateurs et formules neutralisées", () => {
   expect(versCsv(["a", "b"], [["é;\"x\"", "=1+1"], [3, true]])).toBe(
     "\uFEFFa;b\r\n\"é;\"\"x\"\"\";'=1+1\r\n3;oui\r\n",
   );
+});
+
+describe("point de départ", () => {
+  test("première sourate non acquise, selon le sens", () => {
+    expect(sourateSuivante(new Set(), "desc")).toBe(114);
+    expect(sourateSuivante(new Set(), "asc")).toBe(1);
+    expect(sourateSuivante(new Set([114, 113, 36]), "desc")).toBe(112);
+    expect(sourateSuivante(new Set(SOURATES.map((s) => s.id)), "desc")).toBeUndefined();
+  });
+  test("versets acquis : sourate entière ou début seulement", () => {
+    expect(versetsAcquis(114)).toHaveLength(6);
+    expect(versetsAcquis(18, 10).map((v) => v.verse_number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(versetsAcquis(18, 0)).toEqual([]);
+  });
 });
