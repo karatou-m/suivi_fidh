@@ -5,7 +5,12 @@
  * QuranEnc (paquet npm quran-json, version épinglée), puis comparé à deux autres
  * publications. Le script s'arrête à la moindre différence non expliquée.
  *
- * Seule transformation : trois signes de tanwin, que QuranEnc code avec des
+ * Une correction, en 52:37 : QuranEnc et la version 13 placent le petit sin
+ * au-dessus du sad. La version 3.0 du Complexe du Roi Fahd (2026) et Tanzil le
+ * placent en dessous, comme le Mushaf imprimé. Le signe suit la version 3.0, et le
+ * verset corrigé doit lui être identique.
+ *
+ * Autre transformation : trois signes de tanwin, que QuranEnc code avec des
  * caractères propres aux polices du Complexe du Roi Fahd, sont remplacés par
  * leurs équivalents officiels Unicode (U+08F0, U+08F1, U+08F2).
  */
@@ -24,6 +29,13 @@ type SourateSource = {
 
 const URL_KFGQPC =
   "https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/ara-quranuthmanihaf.json";
+
+const URL_KFGQPC_3 =
+  "https://raw.githubusercontent.com/quran-ws/quran-tajweed/main/editions/hafs-quran-text.json";
+const SHA256_KFGQPC_3 = "3ebf9109af9716ca0ab56dd1177f75cb3c744ef1b5ba4684c1889fe9e1cf69ac";
+const CORRIGE = "52:37";
+const SIN_AU_DESSUS = "\u06DC";
+const SIN_EN_DESSOUS = "\u06E3";
 
 const lireJson = (chemin: string) =>
   JSON.parse(readFileSync(`node_modules/${chemin}`, "utf8"));
@@ -56,6 +68,13 @@ async function main() {
   const kfgqpc: { quran: { chapter: number; verse: number; text: string }[] } =
     await reponse.json();
 
+  const reponse3 = await fetch(URL_KFGQPC_3);
+  if (!reponse3.ok) throw new Error(`Référence KFGQPC 3.0 inaccessible : ${reponse3.status}`);
+  const brut3 = Buffer.from(await reponse3.arrayBuffer());
+  if (createHash("sha256").update(brut3).digest("hex") !== SHA256_KFGQPC_3)
+    throw new Error("La référence KFGQPC 3.0 a changé depuis sa vérification.");
+  const corrige: string = JSON.parse(brut3.toString()).ayahs[CORRIGE];
+
   const refK = new Map(kfgqpc.quran.map((v) => [`${v.chapter}:${v.verse}`, v.text]));
   const refQ = new Map(qul.map((v) => [`${v.surah}:${v.ayah}`, v.text]));
 
@@ -79,7 +98,11 @@ async function main() {
       if (lettres(texte) !== lettres(refQ.get(ref) ?? ""))
         throw new Error(`Différence de lettres avec le texte QUL : ${ref}`);
       total++;
-      return texte;
+      if (ref !== CORRIGE) return texte;
+      const rectifie = texte.replace(SIN_AU_DESSUS, SIN_EN_DESSOUS);
+      if (rectifie === texte || sansEspaces(rectifie) !== sansEspaces(corrige))
+        throw new Error(`Différence avec le texte KFGQPC 3.0 : ${ref}`);
+      return rectifie;
     });
 
     const contenu = JSON.stringify(versets, null, 1) + "\n";

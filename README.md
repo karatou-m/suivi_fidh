@@ -62,7 +62,20 @@ Les fichiers de `src/data/quran/` ne doivent jamais être modifiés à la main. 
 - comparaison des lettres avec le texte QUL de Tarteel (paquet `quran-validator`) ;
 - arrêt à la moindre différence, en dehors des espaces et des signes d'allongement graphique.
 
-Seule transformation : trois signes de tanwin passent d'un codage propre à une police à leur équivalent Unicode officiel. Les tests vérifient l'empreinte SHA-256 des 114 fichiers.
+Une correction : en 52:37, le petit sin est placé sous le sad, comme dans la version 3.0 du Complexe du Roi Fahd (2026), chez Tanzil et dans le Mushaf imprimé.
+
+Autre transformation : trois signes de tanwin passent d'un codage propre à une police à leur équivalent Unicode officiel. Les tests vérifient l'empreinte SHA-256 des 114 fichiers.
+
+Les versets s'affichent avec la police Hafs du Complexe du Roi Fahd (`src/fonts`, version 3.0, fichier d'origine), dont la licence permet l'usage et la distribution gratuits, sans modification ni vente. L'écriture Amiri reste disponible dans la page d'une sourate.
+
+## Couleurs de Tajwid
+
+`src/data/tajwid/` contient des positions dans le texte vérifié, jamais de lettres. `npx tsx scripts/construire-tajwid.ts` les recrée à partir de deux publications sous licence CC BY 4.0, et ne garde une couleur que si les deux s'accordent :
+
+- [Quranpedia, `@quran.ws/tajweed-schemes` 0.3.0](https://github.com/quran-ws/quran-tajweed), légende du Mushaf de Tajwid de Dar al-Maarifa (Damas), que ses auteurs ont comparée à 13 pages de l'édition imprimée ;
+- [`cpfair/quran-tajweed`](https://github.com/cpfair/quran-tajweed), positions dans le texte Tanzil.
+
+Modifications : teintes foncées pour l'écran, une seule couleur par lettre avec ses signes, tafkhim du ra et idgham sans ghunnah du tanwin non repris. Le navigateur peint les couleurs avec l'API CSS Custom Highlight (iOS 17.2 et plus) ; sans elle, le texte reste noir.
 
 ## Récitations
 
@@ -84,6 +97,6 @@ Les tests de la base (`tests/integration`) et du parcours (`tests/e2e`) demanden
 src/app          pages, actions serveur, export CSV
 src/components   éléments d'interface
 src/lib          planning, statistiques, accès aux données
-src/data         sourates et texte coranique vérifié
+src/data         sourates, texte coranique vérifié, repères de Tajwid
 supabase         schéma, sécurité et règles de révision
 ```

@@ -21,3 +21,9 @@ test("le texte coranique n'a pas été modifié depuis sa vérification", () => 
     expect(createHash("sha256").update(contenu).digest("hex"), `sourate ${s.id}`).toBe(attendu);
   }
 });
+
+test("52:37 : le petit sin est sous le sad, comme dans le Mushaf imprimé", async () => {
+  const verset = (await texteSourate(52))[36];
+  expect(verset).toContain("\u0635\u06E3");
+  expect(verset).not.toContain("\u06DC");
+});

@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { marquerVersets, programmerSourate, validerMaitrise, type Etat } from "@/app/actions";
 import { STATUT } from "@/lib/libelles";
 import type { Passage, StatutSourate, Verset } from "@/lib/types";
+import type { Reperes } from "@/lib/tajwid";
 import { BarreLecture, Icone, ReglagesLecteur, useLecteur } from "./lecteur";
+import { ReglageAffichage, useCouleursTajwid, useEcriture } from "./tajwid";
 import { Avis, Etiquette, EtiquetteStatut } from "./ui";
 
 function passages(sourate: number, choisis: Set<number>): Passage[] {
@@ -19,12 +21,17 @@ function passages(sourate: number, choisis: Set<number>): Passage[] {
 }
 
 export function ListeVersets({
-  sourate, textes, basmala, versets, programmable, ecoute,
-}: { sourate: number; textes: string[]; basmala: string | null; versets: Verset[]; programmable: boolean; ecoute: { debut: number; fin: number } }) {
+  sourate, textes, basmala, tajwid, versets, programmable, ecoute,
+}: { sourate: number; textes: string[]; basmala: string | null; tajwid: { basmala: Reperes; versets: Reperes[] }; versets: Verset[]; programmable: boolean; ecoute: { debut: number; fin: number } }) {
   const [choisis, setChoisis] = useState<Set<number>>(new Set());
   const [etat, setEtat] = useState<Etat>({});
   const [enCours, demarrer] = useTransition();
   const lecteur = useLecteur(sourate);
+  const zone = useRef<HTMLDivElement>(null);
+  // Verset 0 : la basmala d'en-tête.
+  const reperes = useMemo(() => [tajwid.basmala, ...tajwid.versets], [tajwid]);
+  const couleurs = useCouleursTajwid(zone, reperes);
+  const [ecriture, choisirEcriture] = useEcriture();
   const versetLu = lecteur.piste && !lecteur.piste.basmala ? lecteur.piste.verset : null;
   const suivi = new Map(versets.map((v) => [v.verse_number, v]));
   const tous = choisis.size === textes.length;
@@ -60,13 +67,14 @@ export function ListeVersets({
         )}
       </div>
       <ReglagesLecteur lecteur={lecteur} total={textes.length} initial={ecoute} />
+      <ReglageAffichage {...couleurs} ecriture={ecriture} choisirEcriture={choisirEcriture} />
       <p className="mb-3 text-sm text-doux">Sélectionnez des versets pour changer leur statut ou valider leur maîtrise.</p>
       {(etat.erreur || etat.succes) && (
         <div className="mb-3"><Avis ton={etat.erreur ? "brique" : "vert"}>{etat.erreur ?? etat.succes}</Avis></div>
       )}
 
-      <div className="page-carnet py-0!">
-        {basmala && <p lang="ar" dir="rtl" className="coran border-b border-ligne py-2 text-center">{basmala}</p>}
+      <div ref={zone} data-ecriture={ecriture} className="page-carnet py-0!">
+        {basmala && <p lang="ar" dir="rtl" data-tajwid={0} className="coran border-b border-ligne py-2 text-center">{basmala}</p>}
         <ol>
           {textes.map((texte, i) => {
             const n = i + 1;
@@ -90,7 +98,7 @@ export function ListeVersets({
                     </button>
                   </div>
                   <label htmlFor={`choix-${n}`} className="min-w-0 flex-1">
-                    <span lang="ar" dir="rtl" className="coran block text-right">{texte}</span>
+                    <span lang="ar" dir="rtl" data-tajwid={n} className="coran block text-right">{texte}</span>
                     {v && (
                       <span className="mt-1 flex flex-wrap gap-2">
                         <EtiquetteStatut statut={v.status} />

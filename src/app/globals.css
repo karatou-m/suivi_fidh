@@ -2,6 +2,13 @@
 @import "@fontsource/amiri-quran/400.css";
 @import "tailwindcss";
 
+/* Police officielle, fichier d'origine non modifié : voir src/fonts/LICENCE-KFGQPC.txt. */
+@font-face {
+  font-family: "KFGQPC Hafs";
+  src: url("../fonts/UthmanicHafs-v-3.0.ttf") format("truetype");
+  font-display: swap;
+}
+
 @theme {
   --color-papier: #f8f4ea;
   --color-page: #fffdf8;
@@ -63,10 +70,23 @@
   }
   .coran {
     font-family: var(--font-coran);
-    font-size: 1.75rem;
-    line-height: 2.5;
+    font-size: 2.125rem;
+    line-height: 2.4;
+  }
+  [data-ecriture="medine"] .coran {
+    font-family: "KFGQPC Hafs", var(--font-coran);
+    line-height: 2;
   }
   .choix {
     @apply flex min-h-11 items-center justify-center rounded-lg border border-[#8b9287] bg-white px-2 py-2 text-center text-sm font-medium has-checked:border-sapin has-checked:bg-sapin has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-hifdh;
   }
 }
+
+/* Couleurs de Tajwid : mêmes valeurs que `src/lib/tajwid.ts`. */
+::highlight(tajwid-ghunnah) { color: #1f7a3f; }
+::highlight(tajwid-qalqalah) { color: #0b7cc0; }
+::highlight(tajwid-madd-2) { color: #8a7300; }
+::highlight(tajwid-madd-permis) { color: #dc5a00; }
+::highlight(tajwid-madd-obligatoire) { color: #d4002f; }
+::highlight(tajwid-madd-necessaire) { color: #6e0b3f; }
+::highlight(tajwid-muette) { color: #7c7a7b; }

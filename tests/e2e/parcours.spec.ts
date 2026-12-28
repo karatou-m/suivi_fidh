@@ -149,8 +149,36 @@ test("écoute d'un passage : ordre, pause, récitateur retenu et panne", async (
   await expect(page.getByRole("group", { name: "Lecture en cours" })).toHaveCount(0);
   expect([...new Set(demandes)]).toEqual(["001001", "082001", "082002", "082003"].map((f) => `Husary_128kbps/${f}.mp3`));
 
+  // Écriture du Mushaf de Médine par défaut, réellement chargée ; Amiri au choix.
+  const verset = page.locator("li .coran").first();
+  const policeCss = () => verset.evaluate((e) => getComputedStyle(e).fontFamily);
+  expect(await policeCss()).toContain("KFGQPC Hafs");
+  expect(await page.evaluate(() => [...document.fonts].find((f) => f.family.includes("KFGQPC"))?.status)).toBe("loaded");
+  await page.getByRole("region", { name: "Affichage des versets" }).locator("select").selectOption("amiri");
+  expect(await policeCss()).not.toContain("KFGQPC Hafs");
+  await page.getByRole("region", { name: "Affichage des versets" }).locator("select").selectOption("medine");
+
+  // Couleurs de Tajwid : peintes sur le texte, retirables, choix retenu.
+  const colorees = () => page.evaluate(() => {
+    const passages = [...CSS.highlights].flatMap(([nom, h]) => [...h].map((p) => [nom, p.toString()]));
+    return { total: passages.length, qalqalah: passages.filter(([nom]) => nom === "tajwid-qalqalah").map(([, t]) => t[0]) };
+  });
+  const attendues = [...JSON.parse(readFileSync("src/data/tajwid/82.json", "utf8")), JSON.parse(readFileSync("src/data/tajwid/1.json", "utf8"))[0]].flat().length / 3;
+  const avant = await colorees();
+  expect(avant.total).toBe(attendues);
+  expect(avant.qalqalah.every((l) => "بجدطق".includes(l))).toBe(true);
+  await page.getByText("Que veulent dire les couleurs ?").click();
+  await expect(page.getByText("Ghunnah", { exact: true })).toBeVisible();
+  await capture(page, "11-tajwid");
+  await sansDebordement(page);
+  await page.getByRole("checkbox", { name: "Couleurs de Tajwid" }).uncheck();
+  expect((await colorees()).total).toBe(0);
+
   await page.locator("select").first().selectOption("Minshawy_Murattal_128kbps");
   await page.reload();
+  await expect(page.getByRole("checkbox", { name: "Couleurs de Tajwid" })).not.toBeChecked();
+  expect((await colorees()).total).toBe(0);
+  await page.getByRole("checkbox", { name: "Couleurs de Tajwid" }).check();
   await expect(page.locator("select").first()).toHaveValue("Minshawy_Murattal_128kbps");
   await capture(page, "10-reglages");
   demandes.length = 0;
