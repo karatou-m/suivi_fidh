@@ -301,6 +301,36 @@ test("nouveaux comptes : débutant sans acquis, puis acquis séparés et départ
   await expect(page.getByText("30 mémorisés")).toBeVisible();
 });
 
+test("sourates déclarées après coup : le programme passe à la première non acquise", async ({ page }) => {
+  await page.goto("/connexion");
+  await page.getByRole("button", { name: "Créer un compte" }).click();
+  await page.getByLabel("Adresse e-mail").fill(`apres-${crypto.randomUUID()}@example.com`);
+  await page.getByLabel("Mot de passe").fill("motdepasse-test");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  // Écran de départ validé sans rien cocher : An-Nas est au programme.
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await expect(page.getByText("0 / 114")).toBeVisible();
+  const hifdh = page.locator("section", { has: page.getByRole("heading", { name: "Nouveau Hifdh" }) });
+  await page.goto("/planning");
+  await expect(hifdh).toContainText("An-Nas");
+
+  await page.goto("/profil");
+  await page.getByRole("button", { name: "Juz 30 (78 à 114)" }).click();
+  await page.getByRole("button", { name: "Enregistrer les sourates" }).click();
+  await expect(page.getByText("À apprendre maintenant : Al-Mursalat (77).")).toBeVisible();
+  await page.goto("/planning");
+  await expect(hifdh).toContainText("Al-Mursalat (77), versets 1 à 3");
+  await expect(hifdh).not.toContainText("An-Nas");
+
+  // Même chose en marquant la sourate entière dans sa page.
+  await page.goto("/sourates/77");
+  await page.getByRole("button", { name: "Tout sélectionner" }).click();
+  await page.getByLabel("Changer le statut").selectOption("memorise");
+  await expect(page.getByText("Versets mis à jour.")).toBeVisible();
+  await page.goto("/planning");
+  await expect(hifdh).toContainText("Al-Insan (76), versets 1 à 3");
+});
+
 function silence(secondes: number): Buffer {
   const n = Math.round(8000 * secondes);
   const b = Buffer.alloc(44 + n, 128);

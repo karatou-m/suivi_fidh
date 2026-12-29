@@ -215,3 +215,9 @@ export function bilanSourates(versets: Verset[]): BilanSourate[] {
 /** Sourates dont tous les versets sont mémorisés, à consolider ou non. */
 export const souratesEntieres = (versets: Verset[]): number[] =>
   bilanSourates(versets).filter((b) => b.statut === "memorise" || b.statut === "a_consolider").map((b) => b.id);
+
+/** Sourates déclarées acquises en entier, sans aucune séance dans l'application. */
+export function souratesDeclarees(versets: Verset[]): number[] {
+  const travaillees = new Set(versets.filter((v) => v.last_mastery !== null).map((v) => v.surah_id));
+  return souratesEntieres(versets).filter((id) => !travaillees.has(id));
+}

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { versCsv } from "@/lib/csv";
 import { ajouterJours, aujourdhui, lundi } from "@/lib/dates";
-import { bilanSourates, construirePlan, nouveauDuJour, revisionsDues, roulement } from "@/lib/plan";
+import { bilanSourates, construirePlan, nouveauDuJour, revisionsDues, roulement, souratesDeclarees } from "@/lib/plan";
 import { sourateSuivante, versetsAcquis } from "@/lib/depart";
 import { SOURATES } from "@/lib/sourates";
 import { parSemaine } from "@/lib/stats";
@@ -151,4 +151,12 @@ describe("point de départ", () => {
     expect(versetsAcquis(18, 10).map((v) => v.verse_number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(versetsAcquis(18, 0)).toEqual([]);
   });
+});
+
+test("sourates déclarées : entières et jamais travaillées en séance", () => {
+  expect(souratesDeclarees([
+    ...sourateEntiere(114),
+    ...sourateEntiere(113, { last_mastery: "bon" }),
+    ...sourateEntiere(112).slice(1),
+  ])).toEqual([114]);
 });

@@ -5,13 +5,14 @@ import { redirect } from "next/navigation";
 import { aujourdhui } from "@/lib/dates";
 import { versetsAcquis } from "@/lib/depart";
 import { chargerVersets, lireProfil } from "@/lib/donnees";
-import { souratesEntieres } from "@/lib/plan";
+import { souratesDeclarees, souratesEntieres } from "@/lib/plan";
 import { SOURATES } from "@/lib/sourates";
 import { createClient } from "@/lib/supabase/server";
 import type { Passage, StatutSourate } from "@/lib/types";
 
 export type Etat = { erreur?: string; succes?: string };
 
+type Base = Awaited<ReturnType<typeof createClient>>;
 type ErreurBase = { code?: string; message: string } | null;
 
 /** P0001 : message rédigé en français par la base. Le reste ne s'affiche pas tel quel. */
@@ -96,6 +97,20 @@ export async function supprimerSeance(id: string): Promise<Etat> {
   redirect("/seances?supprimee=1");
 }
 
+/**
+ * Retire du programme les sourates déclarées acquises : elles ne sont plus à
+ * apprendre ni à évaluer, seulement à réviser. La base ajoute ensuite la
+ * prochaine sourate si le programme est vide.
+ */
+async function actualiserProgramme(supabase: Base): Promise<ErreurBase> {
+  const declarees = souratesDeclarees(await chargerVersets());
+  if (declarees.length) {
+    const { error } = await supabase.from("program_items").delete().in("surah_id", declarees);
+    if (error) return error;
+  }
+  return (await supabase.rpc("refresh_program", { p_date: aujourdhui((await lireProfil()).timezone) })).error;
+}
+
 export async function marquerVersets(passages: Passage[], statut: StatutSourate): Promise<Etat> {
   const { supabase } = await clientConnecte();
   for (const p of passages) {
@@ -104,6 +119,8 @@ export async function marquerVersets(passages: Passage[], statut: StatutSourate)
     });
     if (error) return { erreur: messageErreur(error) };
   }
+  const erreur = await actualiserProgramme(supabase);
+  if (erreur) return { erreur: messageErreur(erreur) };
   revalidatePath("/", "layout");
   return { succes: "Versets mis à jour." };
 }
@@ -130,8 +147,6 @@ export async function programmerSourate(id: number): Promise<Etat> {
   revalidatePath("/", "layout");
   redirect("/planning");
 }
-
-type Base = Awaited<ReturnType<typeof createClient>>;
 
 /** Déclare des versets acquis avant l'application, sans toucher à ceux déjà suivis. */
 async function ajouterAcquis(supabase: Base, versets: ReturnType<typeof versetsAcquis>): Promise<ErreurBase> {
@@ -216,8 +231,11 @@ export async function corrigerAcquis(_: Etat, f: FormData): Promise<Etat> {
       ? (await supabase.from("verse_progress").delete().eq("source", "initial").is("last_session_id", null).in("surah_id", retirees)).error
       : null) ??
     (await ajouterAcquis(supabase, ajoutees.flatMap((id) => versetsAcquis(id)))) ??
-    (await supabase.rpc("refresh_program", { p_date: aujourdhui((await lireProfil()).timezone) })).error;
+    (await actualiserProgramme(supabase));
   if (erreur) return { erreur: messageErreur(erreur) };
+  const { data: suivante, error: lecture } = await supabase.from("program_items")
+    .select("surah_id").is("done_on", null).order("position").limit(1).maybeSingle();
+  if (lecture) return { erreur: messageErreur(lecture) };
   const apres = await entieres();
   const noms = (ids: number[]) => ids.map((id) => SOURATES[id - 1].nom).join(", ");
   const gardees = retirees.filter((id) => apres.has(id));
@@ -229,6 +247,7 @@ export async function corrigerAcquis(_: Etat, f: FormData): Promise<Etat> {
       gardees.length > 0 && `Conservées, car travaillées depuis : ${noms(gardees)}.`,
       inachevees.length > 0 && `En cours d’apprentissage : ${noms(inachevees)}.`,
       gardees.length + inachevees.length > 0 && "Leur statut se change dans leur page.",
+      suivante && `À apprendre maintenant : ${SOURATES[suivante.surah_id - 1].nom} (${suivante.surah_id}).`,
     ].filter(Boolean).join(" "),
   };
 }

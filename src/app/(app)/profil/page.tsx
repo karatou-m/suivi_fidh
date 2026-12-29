@@ -18,7 +18,7 @@ export default async function PageProfil() {
         <section id="acquis" className="page-carnet scroll-mt-6">
           <h2 className="text-lg font-semibold">Sourates déjà mémorisées</h2>
           <p className="mt-1 mb-4 text-sm text-doux">
-            Elles entrent dans vos révisions à tour de rôle. Vous pouvez en ajouter ou en retirer ; les versets travaillés depuis sont conservés.
+            Elles entrent dans vos révisions à tour de rôle et sortent du programme d’apprentissage. Pour apprendre une autre sourate que celle proposée, ouvrez sa page et touchez « Mettre au programme ». Vous pouvez en ajouter ou en retirer ; les versets travaillés depuis sont conservés.
           </p>
           <Formulaire action={corrigerAcquis} bouton="Enregistrer les sourates">
             <AcquisDuProfil initiales={entieres} />
